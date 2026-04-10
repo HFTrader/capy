@@ -47,3 +47,10 @@ if(BUILD_SHARED_LIBS)
     target_link_libraries(boost_capy_bench_allocation PRIVATE mimalloc-static)
     target_compile_definitions(boost_capy_bench_allocation PRIVATE BOOST_CAPY_HAS_MIMALLOC=1)
 endif()
+
+if(BOOST_CAPY_BUILD_P2300_EXAMPLES)
+    add_executable(boost_capy_bench_sync beman/sync_only.cpp)
+    target_compile_features(boost_capy_bench_sync PRIVATE cxx_std_23)
+    target_link_libraries(boost_capy_bench_sync PRIVATE
+        Boost::capy beman::task beman::execution_headers)
+endif()

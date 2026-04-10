@@ -42,6 +42,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <memory>
 
 namespace bex = beman::execution;
@@ -239,8 +240,14 @@ auto bex_accept_ioaw(
 // main
 // ===================================================================
 
-int main()
+int main(int argc, char** argv)
 {
+    int only_table = -1;
+    int only_stream = -1;
+    if (argc > 1) only_table = std::atoi(argv[1]);
+    if (argc > 2) only_stream = std::atoi(argv[2]);
+    auto want = [&](int t, int s) { return (only_table < 0 || only_table == t) && (only_stream < 0 || only_stream == s); };
+
     cell_result grid[NUM_RUNS + 1][NUM_TABLES][NUM_STREAMS][NUM_COLUMNS]{};
 
     // run 0 is a warmup pass (results discarded),
@@ -252,6 +259,7 @@ int main()
     // ---------------------------------------------------------------
     // Table 1: sender/receiver pipeline (repeat_until)
     // ---------------------------------------------------------------
+    if (only_table < 0 || only_table == 0) {
 
     // Col A: Sender (native)
 
@@ -489,9 +497,11 @@ int main()
             after - before};
     }
 
+    } // end table 1 guard
     // ---------------------------------------------------------------
     // Table 2: capy::task (capy::thread_pool)
     // ---------------------------------------------------------------
+    if (only_table < 0 || only_table == 1) {
 
 
     // Native — ioaw_read_stream
@@ -576,9 +586,11 @@ int main()
         pool.join();
     }
 
+    } // end table 2 guard
     // ---------------------------------------------------------------
     // Table 3: beman::execution::task (bex::task<void, io_env>)
     // ---------------------------------------------------------------
+    if (only_table < 0 || only_table == 2) {
 
 
     // Native — sndr_read_stream
@@ -698,6 +710,7 @@ int main()
         pool.join();
     }
 
+    } // end table 3 guard
     } // for (run)
 
     // ---------------------------------------------------------------
